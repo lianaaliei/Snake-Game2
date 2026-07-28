@@ -50,3 +50,57 @@ def show_text_center(text, font_obj, color, y_offset=0):
     surface = font_obj.render(text, True, color)
     rect = surface.get_rect(center=(WIDTH // 2, HEIGHT // 2 + y_offset))
     screen.blit(surface, rect)
+
+
+def game_over_screen(score):
+    screen.fill(BLACK)
+    show_text_center("You Lost! 😵", big_font, RED, -40)
+    show_text_center(f"Final Score: {score}", font, WHITE, 20)
+    show_text_center("Press Space to Restart", font, GOLD, 60)
+    pygame.display.flip()
+
+    waiting = True
+    while waiting:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    waiting = False
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
+
+
+def main():
+    speed = 8
+
+    while True:
+        snake = [(WIDTH // 2, HEIGHT // 2)]
+        direction = (CELL_SIZE, 0)
+        next_direction = direction
+        food_pos = random_food_pos(snake)
+        score = 0
+        pulse_timer = 0
+        current_speed = speed
+
+        running = True
+        while running:
+            pulse_timer += 0.2
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+                if event.type == pygame.KEYDOWN:
+                    if event.key in (pygame.K_UP, pygame.K_w) and direction != (0, CELL_SIZE):
+                        next_direction = (0, -CELL_SIZE)
+                    elif event.key in (pygame.K_DOWN, pygame.K_s) and direction != (0, -CELL_SIZE):
+                        next_direction = (0, CELL_SIZE)
+                    elif event.key in (pygame.K_LEFT, pygame.K_a) and direction != (CELL_SIZE, 0):
+                        next_direction = (-CELL_SIZE, 0)
+                    elif event.key in (pygame.K_RIGHT, pygame.K_d) and direction != (-CELL_SIZE, 0):
+                        next_direction = (CELL_SIZE, 0)
+                    elif event.key == pygame.K_ESCAPE:
+                        pygame.quit()
+                        sys.exit()
