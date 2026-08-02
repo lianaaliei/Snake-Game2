@@ -104,3 +104,45 @@ def main():
                     elif event.key == pygame.K_ESCAPE:
                         pygame.quit()
                         sys.exit()
+
+            direction = next_direction
+            head = (snake[0][0] + direction[0], snake[0][1] + direction[1])
+
+            if (
+                head[0] < 0 or head[0] >= WIDTH
+                or head[1] < 0 or head[1] >= HEIGHT
+                or head in snake
+            ):
+                running = False
+                break
+
+            snake.insert(0, head)
+
+            if head == food_pos:
+                score += 10
+                food_pos = random_food_pos(snake)
+                current_speed = min(current_speed + 0.4, 20)
+            else:
+                snake.pop()
+
+            screen.fill(BLACK)
+
+            for x in range(0, WIDTH, CELL_SIZE):
+                pygame.draw.line(screen, (25, 25, 30), (x, 0), (x, HEIGHT))
+            for y in range(0, HEIGHT, CELL_SIZE):
+                pygame.draw.line(screen, (25, 25, 30), (0, y), (WIDTH, y))
+
+            draw_food(food_pos, (pulse_timer % 3.14))
+            draw_snake(snake)
+
+            score_surface = font.render(f"Score: {score}", True, WHITE)
+            screen.blit(score_surface, (10, 10))
+
+            pygame.display.flip()
+            clock.tick(current_speed)
+
+        game_over_screen(score)
+
+
+if __name__ == "__main__":
+    main()
